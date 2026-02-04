@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Be My Valentine 💖</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    :root {
+      --pink-bg: #ffe6ec;
+      --pink-accent: #ff5c8a;
+      --text-dark: #4a2c36;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: "Poppins", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at top left, #ffd6e2 0%, transparent 40%),
+        radial-gradient(circle at bottom right, #ffc1d6 0%, transparent 45%),
+        linear-gradient(135deg, #ffeef3, var(--pink-bg));
+      overflow: hidden;
+      color: var(--text-dark);
+    }
+
+    .blob {
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: rgba(255, 92, 138, 0.15);
+      border-radius: 50%;
+      filter: blur(60px);
+      z-index: 0;
+    }
+
+    .blob.one { top: -80px; left: -80px; }
+    .blob.two { bottom: -100px; right: -100px; }
+
+    .card, .final-screen {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      padding: 42px 46px;
+      border-radius: 24px;
+      text-align: center;
+      max-width: 380px;
+      width: 90%;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.12);
+      animation: fadeIn 0.6s ease forwards;
+    }
+
+    h1 {
+      font-size: 26px;
+      margin-bottom: 30px;
+      color: var(--pink-accent);
+      font-weight: 600;
+    }
+
+    .buttons {
+      position: relative;
+      height: 60px;
+    }
+
+    button {
+      padding: 12px 30px;
+      font-size: 17px;
+      border-radius: 30px;
+      border: none;
+      cursor: pointer;
+      font-weight: 500;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    #yesBtn {
+      background: linear-gradient(135deg, #ff5c8a, #ff7aa2);
+      color: white;
+      box-shadow: 0 10px 25px rgba(255, 92, 138, 0.35);
+    }
+
+    #yesBtn:hover {
+      transform: translateY(-2px) scale(1.05);
+    }
+
+    #noBtn {
+      position: absolute;
+      background: #f2f2f2;
+      color: #444;
+    }
+
+    /* Final screen */
+    .final-screen {
+      display: none;
+    }
+
+    .final-screen h1 {
+      margin-bottom: 15px;
+    }
+
+    .final-screen p {
+      font-size: 16px;
+      opacity: 0.85;
+    }
+
+    /* Floating hearts */
+    .heart {
+      position: absolute;
+      bottom: -20px;
+      font-size: 18px;
+      opacity: 0.7;
+      animation: floatUp linear forwards;
+      z-index: 1;
+    }
+
+    @keyframes floatUp {
+      from { transform: translateY(0); opacity: 1; }
+      to { transform: translateY(-120vh); opacity: 0; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="blob one"></div>
+  <div class="blob two"></div>
+
+  <!-- Question card -->
+  <div class="card" id="card">
+    <h1>Suhani, will you be my Valentine? 💖</h1>
+    <div class="buttons">
+      <button id="yesBtn">Yes</button>
+      <button id="noBtn">No</button>
+    </div>
+  </div>
+
+  <!-- Final screen -->
+  <div class="final-screen" id="finalScreen">
+    <h1>💘 Date Locked</h1>
+    <p>
+      Looks like destiny has spoken.<br />
+      See you on Valentine’s Day, Suhani 💖
+    </p>
+  </div>
+
+  <!-- Sounds -->
+  <audio id="popSound" src="https://www.myinstants.com/media/sounds/pop.mp3"></audio>
+  <audio id="successSound" src="https://www.myinstants.com/media/sounds/tada.mp3"></audio>
+
+  <!-- Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const card = document.getElementById("card");
+    const finalScreen = document.getElementById("finalScreen");
+    const popSound = document.getElementById("popSound");
+    const successSound = document.getElementById("successSound");
+
+    let noClicks = 0;
+
+    function showFinalScreen() {
+      successSound.play();
+      confetti({ particleCount: 300, spread: 120, origin: { y: 0.6 } });
+      card.style.display = "none";
+      finalScreen.style.display = "block";
+    }
+
+    yesBtn.addEventListener("click", showFinalScreen);
+
+    noBtn.addEventListener("click", () => {
+      noClicks++;
+      popSound.play();
+
+      if (noClicks >= 4) {
+        showFinalScreen();
+        return;
+      }
+
+      noBtn.style.left = Math.random() * (window.innerWidth - 140) + "px";
+      noBtn.style.top = Math.random() * (window.innerHeight - 80) + "px";
+    });
+
+    /* Floating hearts */
+    setInterval(() => {
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.textContent = "💗";
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.animationDuration = 4 + Math.random() * 3 + "s";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 7000);
+    }, 500);
+  </script>
+
+</body>
+</html>
